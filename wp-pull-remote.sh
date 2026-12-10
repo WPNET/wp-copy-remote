@@ -10,7 +10,7 @@ if ((BASH_VERSINFO[0] < 5)); then
     exit 1
 fi
 
-script_version="1.1.6"
+script_version="1.1.7"
 # Author:       gb@wpnet.nz
 # Description:  Pull a site from REMOTE server to LOCAL (SOURCE). Run this script from the LOCAL server.
 # Requirements: WP-CLI installed on source (local) and remote servers
@@ -299,7 +299,7 @@ remote_webroot="$remote_webroot"
 local_url="$local_url"
 EOF
     # Persist site-specific excludes (items beyond the script's built-in defaults)
-    local _defaults=(.git .maintenance wp-content/cache wp-content/uploads/wp-migrate-db /wp-content/updraft)
+    local _defaults=(.git .maintenance wp-content/cache wp-content/uploads/wp-migrate-db /wp-content/updraft /wp-content/debug.log)
     local _extra=()
     for _item in "${excludes[@]}"; do
         local _is_def=0
@@ -408,7 +408,7 @@ derive_url_from_path() {
 }
 
 # Excludes for rsync from remote (edit as required)
-excludes=(.git .maintenance wp-content/cache wp-content/uploads/wp-migrate-db /wp-content/updraft)
+excludes=(.git .maintenance wp-content/cache wp-content/uploads/wp-migrate-db /wp-content/updraft /wp-content/debug.log)
 # Or just add to the array like this:
 # excludes+=(.user.ini)
 

@@ -249,7 +249,13 @@ wp eval 'wpcode()->cache->cache_all_loaded_snippets();'"
 
 ### Default Exclusions
 
-`.git`, `.maintenance`, `wp-content/cache`, `wp-content/uploads/wp-migrate-db`, `/wp-content/updraft`, `wp-config.php`
+`.git`, `.maintenance`, `wp-content/cache`, `wp-content/uploads/wp-migrate-db`, `/wp-content/updraft`, `/wp-content/debug.log`, `wp-config.php`
+
+Starting with push v2.3.7 and pull v1.1.7, both scripts exclude `wp-content/debug.log`
+from transfer and deletion. The path is relative to the synced WordPress webroot,
+regardless of where the site is installed. Existing destination files and
+symlinks are left in place, including SpinupWP's symlink to
+`/sites/{site}/logs/debug.log`. Missing destination debug logs are not created.
 
 ## SSH Key Management
 
