@@ -10,7 +10,7 @@ if ((BASH_VERSINFO[0] < 5)); then
     exit 1
 fi
 
-script_version="2.3.7"
+script_version="2.3.8"
 # Author:       gb@wpnet.nz
 # Description:  Push a site from SOURCE server to REMOTE. Run this script from the SOURCE server.
 # Requirements: WP-CLI installed on source and remote
@@ -629,6 +629,22 @@ verify_ssh_connection() {
     done
 }
 
+default_local_path_prefix() {
+    if [[ -n "$local_path_prefix" ]]; then
+        printf '%s\n' "$local_path_prefix"
+        return 0
+    fi
+
+    local path
+    for path in "${HOME:-}" "$PWD"; do
+        if [[ "$path" =~ ^/sites/([^/]+)(/|$) ]]; then
+            printf '/sites/%s/\n' "${BASH_REMATCH[1]}"
+            return 0
+        fi
+    done
+    return 0
+}
+
 # Function to prompt for configuration
 function prompt_for_config() {
     print_header "CONFIGURATION SETUP"
@@ -640,13 +656,19 @@ function prompt_for_config() {
     # LOCAL configuration
     print_step "LOCAL Configuration (source of push)"
     
-    # Detect current domain from hostname or use saved value
-    local current_domain=$(hostname -f 2>/dev/null || hostname)
-    local default_local_prefix="${local_path_prefix:-/sites/${current_domain}/}"
+    local default_local_prefix
+    default_local_prefix=$(default_local_path_prefix)
     local default_local_webroot="${local_webroot:-files}"
     
-    read -p "$(echo -e "${COLOR_CYAN}Local path prefix${COLOR_RESET} [${default_local_prefix}]: ")" input_local_path_prefix
-    local_path_prefix="${input_local_path_prefix:-$default_local_prefix}"
+    while true; do
+        if ! read -r -p "$(echo -e "${COLOR_CYAN}Local path prefix${COLOR_RESET} [${default_local_prefix}]: ")" input_local_path_prefix; then
+            print_error "Input closed before a local path prefix was selected. Configuration not saved."
+            return 1
+        fi
+        local_path_prefix="${input_local_path_prefix:-$default_local_prefix}"
+        [[ -n "$local_path_prefix" ]] && break
+        print_error "Local path prefix is required. Enter the local site's path."
+    done
     
     read -p "$(echo -e "${COLOR_CYAN}Local webroot${COLOR_RESET} [${default_local_webroot}]: ")" input_local_webroot
     local_webroot="${input_local_webroot:-$default_local_webroot}"
@@ -921,7 +943,7 @@ fi
 
 # Prompt for configuration if requested
 if [[ $prompt_config -eq 1 ]]; then
-    prompt_for_config
+    prompt_for_config || exit 1
 fi
 
 # Set up log file tee if specified

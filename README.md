@@ -193,6 +193,13 @@ and `755`).
 
 Run `--config` once to save connection settings. Existing conf values are shown as defaults, so re-running `--config` only requires updating what has changed.
 
+Starting with pull v1.1.8 and push v2.3.8, if no local path is saved, setup
+looks for the site root in `$HOME` first, then the current working directory.
+A path at or beneath `/sites/<site>` supplies `/sites/<site>/` as the default.
+The server hostname is not used. If neither location identifies a site, you must
+enter the local path manually. To correct an existing saved path, rerun `--config`
+and enter the intended path.
+
 After saving settings, the script sets up and verifies SSH access as described below, then separately asks whether to start the pull or push. `--config` is not a configuration-only mode.
 
 Fields prompted:
